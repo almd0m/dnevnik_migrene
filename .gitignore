@@ -10,6 +10,9 @@ frontend/dist/
 .env.*
 !.env.example
 
+# Vercel CLI project link
+.vercel/
+
 # Supabase local dev
 supabase/.temp/
 supabase/.branches/
