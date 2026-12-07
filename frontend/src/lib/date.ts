@@ -42,6 +42,24 @@ export function formatDuration(minutes: number | null): string {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
+/** Calendar arithmetic on "YYYY-MM-DD" strings (no time zone involved). */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** "2026-12-07" -> "07.12." */
+export function formatDayShort(day: string): string {
+  const [, m, d] = day.split("-");
+  return `${d}.${m}.`;
+}
+
+/** "2026-12-07" -> "07.12.2026." */
+export function formatDayLong(day: string): string {
+  const [y, m, d] = day.split("-");
+  return `${d}.${m}.${y}.`;
+}
+
 /** Value for <input type="datetime-local"> in the browser's local time. */
 export function toDateTimeLocalValue(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");

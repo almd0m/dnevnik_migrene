@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { RiskCard } from "../components/RiskCard";
 import { formatDateTime, formatDuration, todayPodgorica } from "../lib/date";
 import { supabase } from "../lib/supabase";
+
+// Recharts is large; the check-in card must not wait for it.
+const WeatherChart = lazy(() => import("../components/WeatherChart"));
 
 type RecentEntry = {
   id: string;
@@ -112,20 +115,36 @@ export function Home() {
         {hadHeadache === false && <p className="muted small">Današnji dan je potvrđen.</p>}
       </section>
 
+      <Suspense
+        fallback={
+          <section className="card">
+            <h2>Vrijeme i glavobolje</h2>
+            <p className="muted">Učitavam grafik…</p>
+          </section>
+        }
+      >
+        <WeatherChart />
+      </Suspense>
+
       <section className="card">
         <h2>Posljednji unosi</h2>
         {entries.length === 0 ? (
           <p className="muted">Još nema unosa.</p>
         ) : (
-          <ul className="entries">
-            {entries.map((e) => (
-              <li key={e.id}>
-                <span>{formatDateTime(e.started_at)}</span>
-                <span className="intensity">{e.intensity}/10</span>
-                <span className="muted">{formatDuration(e.duration_minutes)}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="entries">
+              {entries.map((e) => (
+                <li key={e.id}>
+                  <span>{formatDateTime(e.started_at)}</span>
+                  <span className="intensity">{e.intensity}/10</span>
+                  <span className="muted">{formatDuration(e.duration_minutes)}</span>
+                </li>
+              ))}
+            </ul>
+            <Link className="section-link" to="/entries">
+              Svi unosi →
+            </Link>
+          </>
         )}
       </section>
     </>
