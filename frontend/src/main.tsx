@@ -1,5 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+// Self-hosted fonts (no Google CDN): Outfit for headings, Inter for text.
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/inter";
 import "./index.css";
 import App from "./App.tsx";
 
