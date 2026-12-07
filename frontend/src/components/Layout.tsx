@@ -37,6 +37,9 @@ export function Layout() {
                 Početna
               </NavLink>
               <NavLink to="/entries/new">Nova glavobolja</NavLink>
+              <NavLink to="/entries" end>
+                Istorija
+              </NavLink>
               <NavLink to="/settings">Podešavanja</NavLink>
             </>
           )}
