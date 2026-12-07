@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Nova glavobolja</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1512}
+a{color:#7FD6A4}a:hover{color:#A6E6C2}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease-out}
+textarea:focus,input:focus{outline:2px solid #7FD6A4;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:1000px;background:#0B1512;color:#E4EEE8;font-family:Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap">
+<aside style="flex:1 1 240px;max-width:100%;box-sizing:border-box;padding:24px 16px;background:#0F1C18;border-right:1px solid #1E3029;display:flex;flex-direction:column;gap:4px">
+<a href="DeskLanding.dc.html" style="display:flex;align-items:center;gap:10px;padding:0 8px 20px;font-family:Outfit,sans-serif;font-weight:600;font-size:17px;color:#E4EEE8;text-decoration:none"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#13211C"></circle><path d="M4 13c4-3 7 2 11-1s7-2 11 1M4 18c4-3 7 2 11-1s7-2 11 1" fill="none" stroke="#7FD6A4" stroke-width="1.6" stroke-linecap="round"></path></svg>Dnevnik migrene</a>
+<a href="DeskNewEntry.dc.html" style="height:48px;margin-bottom:14px;border-radius:14px;background:#7FD6A4;color:#0B1512;font-family:Outfit,sans-serif;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nova glavobolja</a>
+<a href="DeskHome.dc.html" style="height:46px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;text-decoration:none;color:#C9D8D0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Danas</a>
+<a href="DeskHistory.dc.html" style="height:46px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;text-decoration:none;color:#C9D8D0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Istorija</a>
+<a href="DeskAttack.dc.html" style="height:46px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;text-decoration:none;color:#C9D8D0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Mrak režim</a>
+<a href="DeskSettings.dc.html" style="height:46px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;text-decoration:none;color:#C9D8D0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profil</a>
+<div style="flex:1;min-height:24px"></div>
+<div style="background:#13211C;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px"><span style="width:10px;height:10px;border-radius:5px;background:#7FD6A4;flex:none"></span><div><div style="font-size:12px;color:#9BB2A7">Rizik danas</div><div style="font-family:Outfit,sans-serif;font-weight:600;color:#7FD6A4">Nizak · 20%</div></div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:14px 8px 0"><div style="width:36px;height:36px;border-radius:18px;background:#1F3A2F;color:#7FD6A4;font-family:Outfit,sans-serif;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center">AM</div><div style="font-size:14px">Almedin Mekić</div></div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px 48px;box-sizing:border-box">
+<div style="max-width:1120px;margin:0 auto">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<h1 style="margin:0;font-family:Outfit,sans-serif;font-size:34px;font-weight:600">Nova glavobolja</h1>
+<div style="display:flex;gap:10px">
+<a href="DeskHome.dc.html" style="height:48px;padding:0 20px;border-radius:14px;border:1px solid #24382F;color:#E4EEE8;font-size:15px;font-weight:500;display:flex;align-items:center;text-decoration:none">Odustani</a>
+<a href="DeskHistory.dc.html" style="height:48px;padding:0 24px;border-radius:14px;background:#7FD6A4;color:#0B1512;font-family:Outfit,sans-serif;font-size:16px;font-weight:600;display:flex;align-items:center;text-decoration:none">Sačuvaj unos</a>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;margin-top:28px">
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section style="background:#13211C;border-radius:28px;padding:28px;display:flex;flex-direction:column;align-items:center">
+<div style="font-size:13px;font-weight:600;letter-spacing:.12em;color:#9BB2A7">KOLIKO JAKO BOLI?</div>
+<div style="display:flex;align-items:center;gap:28px;margin-top:16px">
+<button type="button" onClick="{{dec}}" aria-label="Manje" style="width:56px;height:56px;border-radius:28px;border:1px solid #24382F;background:#0B1512;color:#E4EEE8;font-size:26px;cursor:pointer">−</button>
+<div class="pop" style="width:140px;text-align:center">
+<div style="font-family:Outfit,sans-serif;font-size:80px;line-height:1;font-weight:600;color:{{levelColor}}">{{level}}</div>
+<div style="font-size:15px;margin-top:6px;color:{{levelColor}}">{{levelLabel}}</div>
+</div>
+<button type="button" onClick="{{inc}}" aria-label="Više" style="width:56px;height:56px;border-radius:28px;border:1px solid #24382F;background:#0B1512;color:#E4EEE8;font-size:26px;cursor:pointer">+</button>
+</div>
+<div style="display:flex;gap:5px;margin-top:22px;width:100%">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="10"><div style="{{b.style}}"></div></sc-for>
+</div>
+</section>
+<section>
+<h2 style="margin:0 0 10px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Kada je počela?</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{when}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+</section>
+<section>
+<h2 style="margin:0 0 10px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Koliko traje?</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{dur}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+</section>
+</div>
+
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<section>
+<h2 style="margin:0 0 10px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Simptomi</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{syms}}" as="c" hint-placeholder-count="9"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+</section>
+<section>
+<h2 style="margin:0 0 4px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Mogući okidači</h2>
+<p style="margin:0 0 10px;font-size:13px;color:#9BB2A7">Vrijeme bilježimo sami, ne moraš ga birati.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{trigs}}" as="c" hint-placeholder-count="8"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+</section>
+<section>
+<h2 style="margin:0 0 10px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Lijek</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{meds}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+</section>
+<label style="display:flex;flex-direction:column;gap:8px;font-family:Outfit,sans-serif;font-size:17px;font-weight:600">Napomena
+<textarea rows="3" placeholder="Npr. počelo poslije predavanja" style="border-radius:16px;border:1px solid #24382F;background:#13211C;color:#E4EEE8;padding:14px;font-size:15px;font-family:Inter,sans-serif;font-weight:400;resize:none"></textarea>
+</label>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { level: 6, when: 'Sad', dur: 'Još traje', syms: ['Pulsirajući bol', 'Osjetljivost na svjetlost'], trigs: ['Loš san'], meds: ['Ibuprofen'] };
+}
+chips(labels, key, multi) {
+const base = 'min-height:44px;padding:0 16px;border-radius:22px;font-family:Inter,sans-serif;font-size:14px;font-weight:500;cursor:pointer;';
+const cur = this.state[key];
+return labels.map((l) => {
+const on = multi ? cur.includes(l) : cur === l;
+return {
+label: l,
+style: base + (on ? 'background:#1F3A2F;color:#7FD6A4;border:1px solid #7FD6A4' : 'background:#13211C;color:#C9D8D0;border:1px solid #24382F'),
+pick: () => this.setState({ [key]: multi ? (on ? cur.filter((x) => x !== l) : cur.concat(l)) : l })
+};
+});
+}
+renderVals() {
+const lv = this.state.level;
+const color = lv <= 3 ? '#7FD6A4' : lv <= 6 ? '#E8B866' : '#EE8C7A';
+const label = lv === 0 ? 'Bez bola' : lv <= 3 ? 'Blago' : lv <= 6 ? 'Umjereno' : lv <= 8 ? 'Jako' : 'Nepodnošljivo';
+return {
+level: lv, levelColor: color, levelLabel: label,
+dec: () => this.setState({ level: Math.max(0, lv - 1) }),
+inc: () => this.setState({ level: Math.min(10, lv + 1) }),
+bars: Array.from({ length: 10 }, (_, i) => ({ style: 'flex:1;height:10px;border-radius:5px;background:' + (i < lv ? color : '#24382F') })),
+when: this.chips(['Sad', 'Prije 1 h', 'Jutros', 'Drugo vrijeme'], 'when', false),
+dur: this.chips(['Još traje', 'Do 1 h', '1–2 h', '2–4 h', 'Više od 4 h'], 'dur', false),
+syms: this.chips(['Pulsirajući bol', 'Jednostrani bol', 'Osjetljivost na svjetlost', 'Osjetljivost na zvuk', 'Mučnina', 'Povraćanje', 'Aura', 'Vrtoglavica', 'Bol u vratu'], 'syms', true),
+trigs: this.chips(['Stres', 'Loš san', 'Preskočen obrok', 'Malo vode', 'Kofein', 'Alkohol', 'Dugo pred ekranom', 'Fizički napor'], 'trigs', true),
+meds: this.chips(['Ibuprofen', 'Paracetamol', 'Kafetin', 'Ništa', 'Drugo…'], 'meds', true)
+};
+}
+}
+</script>
+</body>
+</html>

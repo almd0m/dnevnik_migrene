@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Mrak režim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#040706}
+a{color:#6F9C86}a:hover{color:#8DB8A2}
+@keyframes breath{0%,100%{transform:scale(.72);opacity:.35}45%,55%{transform:scale(1);opacity:.75}}
+.breath{transform-box:fill-box;transform-origin:center;animation:breath 10s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:900px;background:#040706;color:#8DB8A2;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 32px 48px;box-sizing:border-box">
+<div style="align-self:stretch;max-width:1120px;width:100%;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+<a href="DeskHome.dc.html" style="height:44px;display:flex;align-items:center;gap:8px;font-size:15px;text-decoration:none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Izađi iz mrak režima</a>
+<span style="font-size:12px;letter-spacing:.14em;color:#5E8A75">MRAK REŽIM</span>
+</div>
+<svg width="340" height="340" viewBox="0 0 240 240" role="img" aria-label="Krug za disanje" style="margin-top:40px;max-width:100%;height:auto">
+<circle cx="120" cy="120" r="110" fill="#0B1A13" class="breath"></circle>
+<circle cx="120" cy="120" r="74" fill="#0E2219" class="breath" style="animation-delay:.3s"></circle>
+<text x="120" y="116" text-anchor="middle" font-family="Outfit" font-size="17" fill="#8DB8A2">{{breathTop}}</text>
+<text x="120" y="138" text-anchor="middle" font-family="Inter" font-size="11" fill="#6F9C86">{{breathSub}}</text>
+</svg>
+<div style="width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;margin-top:36px">
+<sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;font-size:17px;line-height:1.5;text-align:center;color:#8DB8A2">Ekran je zatamnjen. Jedan klik bilježi glavobolju, detalje dodaš kad prođe.</p>
+<button type="button" onClick="{{start}}" style="width:100%;height:88px;margin-top:28px;border-radius:28px;border:1px solid #1E3A2D;background:#0B1A13;color:#A6D1BB;font-family:Outfit,sans-serif;font-size:22px;font-weight:500;cursor:pointer">Boli me</button>
+</sc-if>
+<sc-if value="{{running}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;font-size:17px;line-height:1.5;text-align:center;color:#8DB8A2">Zabilježeno u 19:24. Odmori se, aplikacija mjeri trajanje.</p>
+<div style="margin-top:12px;font-family:Outfit,sans-serif;font-size:44px;font-weight:500;color:#A6D1BB">00:12</div>
+<a href="DeskNewEntry.dc.html" style="width:100%;height:68px;margin-top:20px;border-radius:24px;border:1px solid #1E3A2D;background:#0B1A13;color:#A6D1BB;font-family:Outfit,sans-serif;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none">Prošlo je, dodaj detalje</a>
+<button type="button" onClick="{{reset}}" style="margin-top:8px;height:48px;border:0;background:transparent;color:#6F9C86;font-size:14px;cursor:pointer">Poništi</button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { running: false }; }
+renderVals() {
+const r = this.state.running;
+return {
+idle: !r,
+running: r,
+breathTop: r ? 'Udahni polako' : 'Diši sa krugom',
+breathSub: r ? '4 s udah · 6 s izdah' : 'krug se širi i skuplja',
+start: () => this.setState({ running: true }),
+reset: () => this.setState({ running: false })
+};
+}
+}
+</script>
+</body>
+</html>

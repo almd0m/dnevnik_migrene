@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Registracija</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1512}
+a{color:#7FD6A4}a:hover{color:#A6E6C2}
+@keyframes sweep{0%{transform:rotate(-50deg)}60%{transform:rotate(28deg)}100%{transform:rotate(18deg)}}
+@keyframes flow{to{stroke-dashoffset:-320}}
+@keyframes drift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+.needle{transform-origin:100px 100px;animation:sweep 2.4s cubic-bezier(.3,.7,.2,1) both}
+.flow{stroke-dasharray:5 9;animation:flow 24s linear infinite}
+.drift{animation:drift 16s ease-in-out infinite alternate}
+input:focus{outline:2px solid #7FD6A4;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:900px;background:#0B1512;color:#E4EEE8;font-family:Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap">
+<aside style="flex:1 1 480px;min-width:0;position:relative;overflow:hidden;background:#0E1A16;display:flex;flex-direction:column;justify-content:space-between;padding:40px;box-sizing:border-box;min-height:420px">
+<svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+<path d="M-10 300 C 120 250, 230 370, 360 320 S 560 250, 650 300" fill="none" stroke="#7FD6A4" stroke-opacity=".3" stroke-width="1.5" class="flow"></path>
+<path d="M-10 350 C 130 300, 240 420, 370 370 S 560 300, 650 350" fill="none" stroke="#7FD6A4" stroke-opacity=".2" stroke-width="1.5" class="flow" style="animation-duration:30s"></path>
+<path d="M-10 400 C 140 350, 250 470, 380 420 S 560 350, 650 400" fill="none" stroke="#7FD6A4" stroke-opacity=".12" stroke-width="1.5" class="flow" style="animation-duration:36s"></path>
+<g class="drift"><ellipse cx="160" cy="200" rx="80" ry="16" fill="#1A2C26"></ellipse><ellipse cx="196" cy="188" rx="40" ry="16" fill="#1A2C26"></ellipse></g>
+<path d="M0 760 L 90 690 L 170 730 L 270 650 L 360 716 L 450 670 L 540 730 L 640 680 L 640 900 L 0 900 Z" fill="#13211C"></path>
+<path d="M0 820 L 80 786 L 180 812 L 290 770 L 400 806 L 500 780 L 640 820 L 640 900 L 0 900 Z" fill="#10201A"></path>
+</svg>
+<a href="DeskLanding.dc.html" style="position:relative;display:flex;align-items:center;gap:10px;font-family:Outfit,sans-serif;font-weight:600;font-size:18px;color:#E4EEE8;text-decoration:none">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#13211C"></circle><path d="M4 13c4-3 7 2 11-1s7-2 11 1M4 18c4-3 7 2 11-1s7-2 11 1" fill="none" stroke="#7FD6A4" stroke-width="1.6" stroke-linecap="round"></path></svg>
+Dnevnik migrene</a>
+<div style="position:relative;max-width:420px">
+<div style="font-family:Outfit,sans-serif;font-size:32px;line-height:1.2;font-weight:600">Dva minuta danas, mirnija sedmica kasnije.</div>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:#9BB2A7">Što više dana upišeš, procjena rizika bolje poznaje baš tvoju glavu.</p>
+</div>
+</aside>
+<main style="flex:999 1 560px;min-width:0;display:flex;align-items:center;justify-content:center;padding:48px 32px;box-sizing:border-box">
+<div style="width:100%;max-width:420px">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="flex:1;display:flex;gap:6px"><div style="flex:1;height:4px;border-radius:2px;background:#7FD6A4"></div><div style="flex:1;height:4px;border-radius:2px;background:#24382F"></div></div>
+<span style="font-size:13px;color:#9BB2A7">Korak 1 od 2</span>
+</div>
+<h1 style="margin:28px 0 0;font-family:Outfit,sans-serif;font-size:34px;font-weight:600">Napravi svoj dnevnik</h1>
+<p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#9BB2A7">Treba nam samo ime, email i lozinka. Lokaciju biraš u sljedećem koraku.</p>
+<form style="display:flex;flex-direction:column;gap:16px;margin-top:28px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#C9D8D0">Ime
+<input type="text" placeholder="Kako da te zovemo?" style="height:52px;border-radius:14px;border:1px solid #24382F;background:#13211C;color:#E4EEE8;padding:0 16px;font-size:16px;font-family:Inter,sans-serif">
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#C9D8D0">Email
+<input type="email" placeholder="ime@primjer.com" style="height:52px;border-radius:14px;border:1px solid #24382F;background:#13211C;color:#E4EEE8;padding:0 16px;font-size:16px;font-family:Inter,sans-serif">
+</label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#C9D8D0">Lozinka
+<input type="password" placeholder="Najmanje 8 znakova" style="height:52px;border-radius:14px;border:1px solid #24382F;background:#13211C;color:#E4EEE8;padding:0 16px;font-size:16px;font-family:Inter,sans-serif">
+</label>
+</form>
+<div style="margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:#13211C;border-radius:16px;padding:14px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7FD6A4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#C9D8D0">Tvoje glavobolje vidiš samo ti. Vremenski podaci su javni, dnevnik nije.</p>
+</div>
+<a href="DeskLocation.dc.html" style="display:flex;align-items:center;justify-content:center;height:54px;margin-top:24px;border-radius:16px;background:#7FD6A4;color:#0B1512;font-family:Outfit,sans-serif;font-weight:600;font-size:17px;text-decoration:none">Nastavi</a>
+<p style="margin:20px 0 0;font-size:14px;color:#9BB2A7;text-align:center">Već imaš nalog? <a href="DeskLogin.dc.html" style="font-weight:600;text-decoration:none">Prijavi se</a></p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

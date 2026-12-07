@@ -1,0 +1,266 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-07T18:14:03Z"
+},
+"title": "Dnevnik migrene — redizajn mobilne aplikacije",
+"launch": {
+"view": "focused",
+"file": "DeskHome.dc.html"
+},
+"pages": [
+{
+"id": "mobile",
+"name": "Mobilno"
+},
+{
+"id": "desktop",
+"name": "Desktop"
+}
+],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "1 · Dobrodošlica",
+"is_interactive": true
+},
+"Login.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "2 · Prijava",
+"is_interactive": true
+},
+"Register.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "3 · Registracija",
+"is_interactive": true
+},
+"Location.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "4 · Lokacija",
+"is_interactive": true
+},
+"Home.dc.html": {
+"x": 0,
+"y": 1300,
+"w": 390,
+"h": 1760,
+"title": "5 · Početna (Danas)",
+"is_interactive": true
+},
+"NewEntry.dc.html": {
+"x": 470,
+"y": 1300,
+"w": 390,
+"h": 1480,
+"title": "6 · Nova glavobolja",
+"is_interactive": true
+},
+"History.dc.html": {
+"x": 940,
+"y": 1300,
+"w": 390,
+"h": 1380,
+"title": "7 · Istorija",
+"is_interactive": true
+},
+"EditEntry.dc.html": {
+"x": 1410,
+"y": 1300,
+"w": 390,
+"h": 1120,
+"title": "8 · Izmjena unosa",
+"is_interactive": true
+},
+"Settings.dc.html": {
+"x": 1880,
+"y": 1300,
+"w": 390,
+"h": 1180,
+"title": "9 · Podešavanja",
+"is_interactive": true
+},
+"AttackMode.dc.html": {
+"x": 2350,
+"y": 1300,
+"w": 390,
+"h": 844,
+"title": "10 · Migrenski režim (novo)",
+"is_interactive": true
+},
+"DeskLanding.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 960,
+"title": "D1 · Dobrodošlica",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskLogin.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "D2 · Prijava",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskRegister.dc.html": {
+"x": 3040,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "D3 · Registracija",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskLocation.dc.html": {
+"x": 4560,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "D4 · Lokacija",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskHome.dc.html": {
+"x": 0,
+"y": 1400,
+"w": 1440,
+"h": 1180,
+"title": "D5 · Početna (Danas)",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskNewEntry.dc.html": {
+"x": 1520,
+"y": 1400,
+"w": 1440,
+"h": 1000,
+"title": "D6 · Nova glavobolja",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskHistory.dc.html": {
+"x": 3040,
+"y": 1400,
+"w": 1440,
+"h": 1000,
+"title": "D7 · Istorija",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskEdit.dc.html": {
+"x": 4560,
+"y": 1400,
+"w": 1440,
+"h": 960,
+"title": "D8 · Izmjena unosa",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskSettings.dc.html": {
+"x": 6080,
+"y": 1400,
+"w": 1440,
+"h": 960,
+"title": "D9 · Podešavanja",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+},
+"DeskAttack.dc.html": {
+"x": 7600,
+"y": 1400,
+"w": 1440,
+"h": 900,
+"title": "D10 · Mrak režim",
+"page": "desktop",
+"expand": "fill",
+"is_interactive": true
+}
+},
+"order": [
+"Main.dc.html",
+"Login.dc.html",
+"Register.dc.html",
+"Location.dc.html",
+"Home.dc.html",
+"NewEntry.dc.html",
+"History.dc.html",
+"EditEntry.dc.html",
+"Settings.dc.html",
+"AttackMode.dc.html",
+"DeskLanding.dc.html",
+"DeskLogin.dc.html",
+"DeskRegister.dc.html",
+"DeskLocation.dc.html",
+"DeskHome.dc.html",
+"DeskNewEntry.dc.html",
+"DeskHistory.dc.html",
+"DeskEdit.dc.html",
+"DeskSettings.dc.html",
+"DeskAttack.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -300,
+"text": "Ulaz u aplikaciju",
+"kind": "title1",
+"maxW": 1800
+},
+"t2": {
+"x": 0,
+"y": 1000,
+"text": "Aplikacija",
+"kind": "title1",
+"maxW": 2740
+},
+"n1": {
+"x": 1880,
+"y": 0,
+"w": 420,
+"text": "Smjer dizajna\n\n• Tamna tema je podrazumijevana: kod migrene je fotofobija najčešći simptom, a bijeli ekran boli.\n• Glavni akcenat je meka zelena. Studija (Burstein, Harvard, Brain 2016) pokazala je da usko zeleno svjetlo najmanje pogoršava glavobolju; plava, crvena i jantarna pogoršavaju.\n• Crvena se ne koristi za obične stvari, samo prigušena koralna za visok rizik.\n• Motivi: izobare sa vremenske karte, oznaka N (niski pritisak), barometar, planine oko Podgorice, noćno nebo.\n• Animacije su spore i mekane i gase se kad sistem traži smanjeno kretanje.\n• Unos u jedan dodir, detalji kasnije. Veliki tasteri (≥ 48 px).",
+"fill": "green"
+},
+"d1": {
+"x": 0,
+"y": -300,
+"text": "Desktop · ulaz u aplikaciju",
+"kind": "title1",
+"maxW": 6000,
+"page": "desktop"
+},
+"d2": {
+"x": 0,
+"y": 1100,
+"text": "Desktop · aplikacija",
+"kind": "title1",
+"maxW": 9040,
+"page": "desktop"
+}
+},
+"designSystems": []
+}
