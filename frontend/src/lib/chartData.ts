@@ -125,10 +125,3 @@ export function summarize(points: ChartPoint[]): ChartSummary {
 export function percent(part: number, whole: number): number | null {
   return whole > 0 ? Math.round((part / whole) * 100) : null;
 }
-
-/** Bar colour by intensity (0-10). */
-export function intensityColor(intensity: number): string {
-  if (intensity <= 3) return "#ffa8a8";
-  if (intensity <= 6) return "#f03e3e";
-  return "#a51111";
-}

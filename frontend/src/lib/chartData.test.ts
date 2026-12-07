@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildChartData,
   chartStartDay,
-  intensityColor,
   percent,
   summarize,
   type DailyWeatherRow,
@@ -193,18 +192,11 @@ describe("summarize", () => {
   });
 });
 
-describe("percent / intensityColor", () => {
-  it("percent rounds and guards division by zero", () => {
+describe("percent", () => {
+  it("rounds and guards division by zero", () => {
     expect(percent(1, 3)).toBe(33);
     expect(percent(2, 3)).toBe(67);
     expect(percent(0, 5)).toBe(0);
     expect(percent(0, 0)).toBeNull();
-  });
-
-  it("colour gets darker with intensity", () => {
-    expect(intensityColor(0)).toBe(intensityColor(3));
-    expect(intensityColor(4)).toBe(intensityColor(6));
-    expect(intensityColor(7)).toBe(intensityColor(10));
-    expect(new Set([intensityColor(2), intensityColor(5), intensityColor(9)]).size).toBe(3);
   });
 });
