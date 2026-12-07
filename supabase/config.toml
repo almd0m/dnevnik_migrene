@@ -1,0 +1,6 @@
+project_id = "dnevnik-migrene"
+
+# Called by pg_cron (no user JWT) and by logged-in users (JWT checked in code),
+# so the platform-level JWT check must be off for this function.
+[functions.fetch-weather]
+verify_jwt = false
