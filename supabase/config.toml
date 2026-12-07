@@ -1,5 +1,16 @@
 project_id = "dnevnik-migrene"
 
+# Only these two auth keys are declared on purpose: `supabase config push` then
+# changes nothing else on the hosted project (email confirmations, MFA, ...).
+[auth]
+site_url = "https://dnevnik-migrene.vercel.app"
+additional_redirect_urls = [
+  "https://dnevnik-migrene.vercel.app",
+  "https://dnevnik-migrene.vercel.app/**",
+  "http://localhost:5173",
+  "http://localhost:5173/**",
+]
+
 # Called by pg_cron (no user JWT) and by logged-in users (JWT checked in code),
 # so the platform-level JWT check must be off for this function.
 [functions.fetch-weather]

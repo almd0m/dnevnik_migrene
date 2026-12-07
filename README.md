@@ -7,6 +7,8 @@ prikazuje ličnu procjenu rizika od migrene za danas i sjutra.
 Studentski projekat — UDG FIST, Savremene tehnologije (oblast: Neurologija).
 Tim: Almedin Mekić, Aleksa Božović.
 
+**Produkcija:** https://dnevnik-migrene.vercel.app
+
 ## Funkcionalnosti
 
 - Registracija / prijava (Supabase Auth) i izbor lokacije (pretraga grada ili GPS).
@@ -133,8 +135,9 @@ npx vercel env add VITE_SUPABASE_ANON_KEY production
 npx vercel deploy --prod
 ```
 
-U Supabase → Authentication → URL Configuration upisati produkcioni URL kao
-Site URL i dodati ga u Redirect URLs (zbog linka za potvrdu emaila).
+Site URL i Redirect URLs za Supabase Auth (link za potvrdu emaila) su deklarisani u
+`supabase/config.toml` i šalju se sa `npx supabase config push`. U fajlu su namjerno
+samo ta dva ključa, pa push ne mijenja ostala auth podešavanja (provjera: `npx supabase config diff`).
 
 ## Demo podaci
 
