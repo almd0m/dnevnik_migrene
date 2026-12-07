@@ -159,7 +159,6 @@ export default function WeatherChart() {
   const userId = session!.user.id;
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>("pressure");
 
   useEffect(() => {
     let cancelled = false;
@@ -195,9 +194,24 @@ export default function WeatherChart() {
     );
   }
 
+  return <WeatherChartView points={points} today={data.today} />;
+}
+
+/** Presentational part: renders prepared points, no data loading. */
+export function WeatherChartView({
+  points,
+  today,
+  defaultMode = "pressure",
+}: {
+  points: ChartPoint[];
+  today: string;
+  defaultMode?: Mode;
+}) {
+  const [mode, setMode] = useState<Mode>(defaultMode);
+
   const hasWeather = points.some((p) => p.pressure !== null);
   const hasHeadache = points.some((p) => p.intensity !== null);
-  const todayLabel = points.find((p) => p.day === data.today)?.label;
+  const todayLabel = points.find((p) => p.day === today)?.label;
   const forecast = points.filter((p) => p.forecast);
   const dataKey = mode === "pressure" ? "pressure" : "pressureDelta";
 
@@ -268,7 +282,7 @@ export default function WeatherChart() {
                     x2={forecast[forecast.length - 1].label}
                     fill={GRID_COLOR}
                     fillOpacity={0.45}
-                    label={{ value: "Prognoza", position: "insideTop", fontSize: 11, fill: MUTED }}
+                    label={{ value: "Prognoza", position: "insideBottom", fontSize: 11, fill: MUTED }}
                   />
                 )}
                 {todayLabel && (
@@ -298,7 +312,7 @@ export default function WeatherChart() {
                 </Bar>
                 <Line
                   yAxisId="weather"
-                  type="monotone"
+                  type={mode === "pressure" ? "monotone" : "linear"}
                   dataKey={dataKey}
                   stroke={LINE_COLOR}
                   strokeWidth={2}
@@ -331,9 +345,6 @@ export default function WeatherChart() {
 
           {!hasWeather && (
             <p className="muted small">Za tvoju lokaciju još nema vremenskih podataka.</p>
-          )}
-          {!hasHeadache && (
-            <p className="muted small">U posljednjih 30 dana nema unosa glavobolje.</p>
           )}
           <Summary points={points} />
         </>
