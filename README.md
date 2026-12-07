@@ -11,14 +11,30 @@ Tim: Almedin Mekić, Aleksa Božović.
 
 ## Funkcionalnosti
 
-- Registracija / prijava (Supabase Auth) i izbor lokacije (pretraga grada ili GPS).
-- Dnevni check-in: „Danas bez glavobolje" ili „Imam glavobolju".
+- Početna strana za goste (`/welcome`), registracija / prijava (Supabase Auth) i izbor
+  lokacije (mapa, ponuđeni gradovi, pretraga ili GPS).
+- Dnevni check-in: „Dobro sam" ili „Boli me".
 - Unos glavobolje: početak, trajanje, intenzitet 0–10, simptomi, okidači, lijek, napomena.
-- Istorija unosa (`/entries`): lista, izmjena i brisanje sa potvrdom.
+- Istorija (`/entries`): mjesečni kalendar (glavobolja / bez glavobolje / nije upisano),
+  statistika mjeseca (broj dana, prosječna jačina, najčešći okidač), izmjena i brisanje.
+- Izmjena unosa prikazuje „Vrijeme tog dana" (pritisak, promjena, vlažnost).
 - Grafik (početna strana): dnevni pritisak ili promjena pritiska u 24h za posljednjih
   30 dana + prognoza, dani sa padom pritiska označeni, glavobolje kao stubići po
-  intenzitetu, i rezime „glavobolja na X od Y dana sa padom pritiska".
-- Procjena rizika za danas i sjutra (nizak / umjeren / visok) sa objašnjenjem.
+  intenzitetu, i „Tvoj obrazac" (koliko češće glavobolja dolazi uz pad pritiska).
+- Procjena rizika za naredne dane (nizak / umjeren / visok) sa objašnjenjem i
+  trenutni pritisak, temperatura i vlažnost iz posljednjeg satnog očitavanja.
+- Mrak režim (`/dark`): zatamnjen ekran za vrijeme napada; „Boli me" odmah bilježi
+  glavobolju i mjeri trajanje, „Prošlo je" upisuje trajanje i otvara izmjenu.
+- Brisanje naloga (Profil → Opasna zona): potvrda ukucavanjem `OBRIŠI`, briše nalog
+  i sve podatke korisnika.
+
+### Izgled
+
+Tamna tema po dizajnu iz `design/` (mobilni i desktop ekrani). Boje su CSS varijable
+u `src/index.css`, fontovi Outfit (naslovi) i Inter (tekst) su lokalni (`@fontsource`,
+bez Google CDN-a), ikonice i ilustracije su inline SVG. Animacije se gase kad sistem
+traži smanjeno kretanje (`prefers-reduced-motion`). Ispod 900 px navigacija je donja
+traka, od 900 px bočni meni koji se može skupiti (stanje se pamti u `localStorage`).
 
 ## Arhitektura
 
@@ -31,16 +47,19 @@ Tim: Almedin Mekić, Aleksa Božović.
   ├─ PostgreSQL + RLS           profiles, headache_entries, daily_checkins,
   │                             weather_readings; view daily_weather; RPC get_risk()
   ├─ pg_cron  (svaki sat, :05)  ── pg_net HTTP POST ──┐
-  └─ Edge Function fetch-weather  ◄───────────────────┘
-          │  Open-Meteo forecast API (bez ključa)
-          ▼
-     upsert u weather_readings (UNIQUE lokacija + sat)
+  ├─ Edge Function fetch-weather  ◄───────────────────┘
+  │       │  Open-Meteo forecast API (bez ključa)
+  │       ▼
+  │  upsert u weather_readings (UNIQUE lokacija + sat)
+  └─ Edge Function delete-account  (JWT korisnika → auth.admin.deleteUser)
 ```
 
 - `frontend/` — React aplikacija (TypeScript). Logika bez UI-ja je u `src/lib/`
   i pokrivena Vitest testovima.
 - `supabase/migrations/` — šema, RLS politike, cron, view-ovi i funkcija rizika.
 - `supabase/functions/fetch-weather/` — Edge Function (Deno) koja povlači vrijeme.
+- `supabase/functions/delete-account/` — Edge Function za brisanje sopstvenog naloga.
+- `design/` — dizajn ekrana (`.dc.html`) po kom je urađen izgled.
 - `supabase/scripts/` — demo podaci i ručna provjera procjene (nisu migracije).
 
 ### Model podataka
@@ -105,8 +124,23 @@ npm run lint           # oxlint
 npm run build          # provjera tipova + produkcijski build u dist/
 ```
 
-Rute: `/login`, `/register`, `/setup-location`, `/` (check-in, rizik, grafik),
-`/entries` (istorija), `/entries/new`, `/entries/:id/edit`, `/settings`.
+Rute: `/welcome` (gost; `/` bez prijave vodi ovdje), `/login`, `/register`,
+`/setup-location`, `/` (rizik, check-in, grafik), `/entries` (istorija),
+`/entries/new`, `/entries/:id/edit`, `/settings` (profil), `/dark` (mrak režim).
+
+## Brisanje naloga
+
+Edge Function `delete-account` (`verify_jwt = true` u `config.toml`):
+
+1. Korisnika čita isključivo iz JWT-a u `Authorization` zaglavlju (`auth.getUser`);
+   tijelo zahtjeva se ignoriše, pa niko ne može obrisati tuđi nalog.
+2. Briše ga sa `auth.admin.deleteUser`. Service role ključ postoji samo kao Supabase
+   tajna funkcije, nikad u frontendu ni u repou.
+3. Ostalo briše baza: `profiles` → `headache_entries` / `daily_checkins` imaju
+   `ON DELETE CASCADE` od `auth.users`. Vremenski podaci su zajednički i ostaju.
+
+U aplikaciji: Profil → Opasna zona → „Obriši nalog" → ukucati `OBRIŠI` → odjava i
+povratak na `/welcome` sa porukom „Nalog je obrisan.".
 
 ## Backend (Supabase CLI)
 
@@ -115,6 +149,7 @@ npx supabase login
 npx supabase link --project-ref <ref>
 npx supabase db push --remote                 # migracije
 npx supabase functions deploy fetch-weather   # Edge Function (verify_jwt = false iz config.toml)
+npx supabase functions deploy delete-account  # Edge Function (verify_jwt = true)
 npx supabase secrets set CRON_SECRET=<vrijednost>
 ```
 
