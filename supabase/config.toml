@@ -15,3 +15,7 @@ additional_redirect_urls = [
 # so the platform-level JWT check must be off for this function.
 [functions.fetch-weather]
 verify_jwt = false
+
+# Only logged-in users may call it; the user id comes from the JWT, never the body.
+[functions.delete-account]
+verify_jwt = true
