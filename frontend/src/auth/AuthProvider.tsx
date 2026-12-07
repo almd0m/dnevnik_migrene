@@ -18,7 +18,7 @@ type AuthContextValue = {
   profileError: string | null;
   loading: boolean;
   refreshProfile: () => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: (options?: { local?: boolean }) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -58,8 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refreshProfile();
   }, [refreshProfile]);
 
-  const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+  // local: only forget the session in this browser (used after the account was deleted,
+  // when the server no longer knows the user).
+  const signOut = useCallback(async (options?: { local?: boolean }) => {
+    await supabase.auth.signOut(options?.local ? { scope: "local" } : undefined);
   }, []);
 
   // Until the profile for the *current* user is loaded, report loading — otherwise

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import {
   Bar,
-  Cell,
+  CartesianGrid,
   ComposedChart,
   Line,
   ReferenceArea,
@@ -11,105 +11,47 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useAuth } from "../auth/AuthProvider";
-import {
-  buildChartData,
-  chartStartDay,
-  FORECAST_DAYS,
-  intensityColor,
-  percent,
-  summarize,
-  type ChartCheckinRow,
-  type ChartEntryRow,
-  type ChartPoint,
-  type DailyWeatherRow,
-} from "../lib/chartData";
-import { addDays, formatDayLong, todayPodgorica } from "../lib/date";
-import { supabase } from "../lib/supabase";
+import type { ChartPoint } from "../lib/chartData";
+import { formatDayHuman, formatSigned } from "../lib/format";
 
 type Mode = "pressure" | "delta";
 
-type Loaded = {
-  today: string;
-  weather: DailyWeatherRow[];
-  entries: ChartEntryRow[];
-  checkins: ChartCheckinRow[];
-};
-
-const LINE_COLOR = "#3b5bdb";
-const DROP_COLOR = "#e8590c";
-const GRID_COLOR = "#d9dee6";
-const MUTED = "#5d6675";
 // Same threshold as risk_params().pressure_drop in the database.
 const DROP_THRESHOLD = -3;
 
-async function loadChartData(userId: string): Promise<Loaded> {
-  const today = todayPodgorica();
-  const from = chartStartDay(today);
-  const to = addDays(today, FORECAST_DAYS);
-
-  // Coordinates rounded by Postgres exactly like weather_readings.
-  const loc = await supabase
-    .from("profile_locations")
-    .select("latitude, longitude")
-    .eq("id", userId)
-    .maybeSingle();
-  if (loc.error) throw new Error(loc.error.message);
-
-  const [weather, entries, checkins] = await Promise.all([
-    loc.data
-      ? supabase
-          .from("daily_weather")
-          .select("day, pressure_avg, pressure_delta, pressure_cat")
-          .eq("latitude", loc.data.latitude)
-          .eq("longitude", loc.data.longitude)
-          .gte("day", from)
-          .lte("day", to)
-      : Promise.resolve({ data: [], error: null }),
-    supabase
-      .from("headache_entries")
-      .select("started_at, intensity")
-      .eq("user_id", userId)
-      // one extra day: the Podgorica day can start before UTC midnight
-      .gte("started_at", `${addDays(from, -1)}T00:00:00Z`),
-    supabase.from("daily_checkins").select("day, had_headache").eq("user_id", userId).gte("day", from),
-  ]);
-  const error = weather.error ?? entries.error ?? checkins.error;
-  if (error) throw new Error(error.message);
-
+/** Recharts writes colours into SVG attributes, so read the CSS variables once. */
+function readColors() {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
   return {
-    today,
-    weather: (weather.data ?? []) as DailyWeatherRow[],
-    entries: entries.data ?? [],
-    checkins: checkins.data ?? [],
+    line: v("--chart-line"),
+    drop: v("--warn"),
+    pain: v("--pain-bar"),
+    grid: v("--line"),
+    band: v("--surface-2"),
+    muted: v("--muted"),
   };
-}
-
-function signed(v: number): string {
-  const s = Math.abs(v).toFixed(1).replace(".", ",");
-  return v > 0 ? `+${s}` : v < 0 ? `−${s}` : `±${s}`;
 }
 
 function ChartTooltip({ active, payload }: { active?: boolean; payload?: { payload: ChartPoint }[] }) {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
-  const status =
-    p.forecast
-      ? "Prognoza"
-      : p.headache === true
-        ? `Glavobolja, intenzitet ${p.intensity ?? "?"}/10`
-        : p.headache === false
-          ? "Bez glavobolje"
-          : "Dan nije potvrđen";
+  const status = p.forecast
+    ? "Prognoza"
+    : p.headache === true
+      ? `Glavobolja${p.intensity !== null ? `, jačina ${p.intensity}/10` : ""}`
+      : p.headache === false
+        ? "Bez glavobolje"
+        : "Dan nije upisan";
   return (
     <div className="chart-tooltip">
-      <strong>{formatDayLong(p.day)}</strong>
+      <strong>{formatDayHuman(p.day)}</strong>
       <span>
         Pritisak: {p.pressure !== null ? `${p.pressure.toFixed(1).replace(".", ",")} hPa` : "nema podataka"}
       </span>
       {p.pressureDelta !== null && (
-        <span className={p.pressureDrop ? "drop" : undefined}>
-          Promjena: {signed(p.pressureDelta)} hPa{p.pressureDrop ? " (pad)" : ""}
+        <span className={p.pressureDrop ? "warn-text" : undefined}>
+          Promjena: {formatSigned(p.pressureDelta)} hPa{p.pressureDrop ? " (pad)" : ""}
         </span>
       )}
       <span>{status}</span>
@@ -117,236 +59,135 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   );
 }
 
-function DropDot(props: { cx?: number; cy?: number; payload?: ChartPoint }) {
-  const { cx, cy, payload } = props;
+function DropDot(props: { cx?: number; cy?: number; payload?: ChartPoint; fill?: string }) {
+  const { cx, cy, payload, fill } = props;
   if (cx === undefined || cy === undefined || !payload?.pressureDrop) return <g />;
-  return <circle cx={cx} cy={cy} r={4.5} fill={DROP_COLOR} stroke="#fff" strokeWidth={1.5} />;
+  return <circle cx={cx} cy={cy} r={4.5} fill={fill} />;
 }
 
-function Summary({ points }: { points: ChartPoint[] }) {
-  const s = summarize(points);
-  if (s.knownDays === 0) {
-    return (
-      <p className="muted small">
-        Još nema potvrđenih dana u posljednjih 30 dana. Unesi glavobolju ili potvrdi dan bez
-        glavobolje i ovdje će se pojaviti poređenje sa vremenom.
-      </p>
-    );
-  }
-  const dropPct = percent(s.dropHeadache, s.dropKnown);
-  const otherPct = percent(s.otherHeadache, s.otherKnown);
-  return (
-    <p className="chart-summary">
-      Glavobolja u <strong>{s.headacheDays}</strong> od {s.knownDays} potvrđenih dana.
-      {s.dropKnown > 0 && (
-        <>
-          {" "}
-          Na dane sa padom pritiska: <strong>{s.dropHeadache} od {s.dropKnown}</strong> ({dropPct} %)
-        </>
-      )}
-      {s.dropKnown > 0 && s.otherKnown > 0 && (
-        <>
-          , ostali dani: <strong>{s.otherHeadache} od {s.otherKnown}</strong> ({otherPct} %)
-        </>
-      )}
-      {s.dropKnown > 0 && "."}
-    </p>
-  );
-}
+/** "07.12." -> "7.12." */
+const tickLabel = (label: string) => {
+  const [d, m] = label.split(".");
+  return `${Number(d)}.${Number(m)}.`;
+};
 
-export default function WeatherChart() {
-  const { session } = useAuth();
-  const userId = session!.user.id;
-  const [data, setData] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadChartData(userId).then(
-      (d) => {
-        if (!cancelled) setData(d);
-      },
-      (e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
-  const points = useMemo(() => (data ? buildChartData(data) : []), [data]);
-
-  if (error) {
-    return (
-      <section className="card">
-        <h2>Vrijeme i glavobolje</h2>
-        <p className="error">Grafik nije učitan: {error}</p>
-      </section>
-    );
-  }
-  if (!data) {
-    return (
-      <section className="card">
-        <h2>Vrijeme i glavobolje</h2>
-        <p className="muted">Učitavam grafik…</p>
-      </section>
-    );
-  }
-
-  return <WeatherChartView points={points} today={data.today} />;
-}
-
-/** Presentational part: renders prepared points, no data loading. */
-export function WeatherChartView({
-  points,
-  today,
-  defaultMode = "pressure",
-}: {
-  points: ChartPoint[];
-  today: string;
-  defaultMode?: Mode;
-}) {
-  const [mode, setMode] = useState<Mode>(defaultMode);
+export default function WeatherChart({ points }: { points: ChartPoint[] }) {
+  const [mode, setMode] = useState<Mode>("pressure");
+  const [colors] = useState(readColors);
 
   const hasWeather = points.some((p) => p.pressure !== null);
   const hasHeadache = points.some((p) => p.intensity !== null);
-  const todayLabel = points.find((p) => p.day === today)?.label;
   const forecast = points.filter((p) => p.forecast);
   const dataKey = mode === "pressure" ? "pressure" : "pressureDelta";
 
   return (
-    <section className="card">
+    <section className="card chart-card area-chart">
       <div className="chart-head">
-        <h2>Vrijeme i glavobolje (30 dana)</h2>
+        <div>
+          <h2>Vrijeme i glavobolje</h2>
+          <p className="card-sub">Zadnjih 30 dana i prognoza</p>
+        </div>
         <div className="segmented" role="group" aria-label="Prikaz pritiska">
-          <button
-            type="button"
-            aria-pressed={mode === "pressure"}
-            onClick={() => setMode("pressure")}
-          >
+          <button type="button" aria-pressed={mode === "pressure"} onClick={() => setMode("pressure")}>
             Pritisak
           </button>
           <button type="button" aria-pressed={mode === "delta"} onClick={() => setMode("delta")}>
-            Promjena 24h
+            Promjena<span className="d-only"> 24 h</span>
           </button>
         </div>
       </div>
 
       {!hasWeather && !hasHeadache ? (
-        <p className="muted">
-          Još nema podataka za grafik. Vremenski podaci se učitavaju automatski svakog sata
-          nakon podešavanja lokacije.
+        <p className="muted chart-empty">
+          Još nema podataka za grafik. Vremenski podaci stižu automatski svakog sata nakon podešavanja lokacije.
         </p>
       ) : (
         <>
           <div
             className="chart"
             role="img"
-            aria-label="Grafik: dnevni pritisak vazduha i dani sa glavoboljom u posljednjih 30 dana"
+            aria-label="Grafik: dnevni pritisak vazduha i dani sa glavoboljom u posljednjih 30 dana i prognoza"
           >
-            <ResponsiveContainer width="100%" height={280}>
-              <ComposedChart data={points} margin={{ top: 16, right: 4, bottom: 0, left: -8 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="20%">
+                <CartesianGrid vertical={false} stroke={colors.grid} strokeDasharray="2 4" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: MUTED }}
+                  tick={{ fontSize: 11, fill: colors.muted }}
+                  tickFormatter={tickLabel}
                   tickLine={false}
-                  axisLine={{ stroke: GRID_COLOR }}
+                  axisLine={{ stroke: colors.grid }}
                   interval="preserveStartEnd"
-                  minTickGap={16}
+                  minTickGap={36}
                 />
                 <YAxis
                   yAxisId="weather"
-                  tick={{ fontSize: 11, fill: MUTED }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={48}
-                  domain={mode === "pressure" ? ["dataMin - 3", "dataMax + 3"] : ["auto", "auto"]}
-                  allowDecimals={false}
-                  tickFormatter={(v: number) => String(Math.round(v))}
+                  hide
+                  domain={mode === "pressure" ? ["dataMin - 2", "dataMax + 2"] : ["auto", "auto"]}
                 />
-                <YAxis
-                  yAxisId="pain"
-                  orientation="right"
-                  domain={[0, 10]}
-                  ticks={[0, 5, 10]}
-                  tick={{ fontSize: 11, fill: MUTED }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={24}
-                />
+                <YAxis yAxisId="pain" hide domain={[0, 10]} />
                 {forecast.length > 0 && (
                   <ReferenceArea
                     yAxisId="weather"
                     x1={forecast[0].label}
                     x2={forecast[forecast.length - 1].label}
-                    fill={GRID_COLOR}
-                    fillOpacity={0.45}
-                    label={{ value: "Prognoza", position: "insideBottom", fontSize: 11, fill: MUTED }}
-                  />
-                )}
-                {todayLabel && (
-                  <ReferenceLine
-                    yAxisId="weather"
-                    x={todayLabel}
-                    stroke={MUTED}
-                    strokeDasharray="3 3"
+                    fill={colors.band}
+                    fillOpacity={1}
+                    ifOverflow="extendDomain"
+                    label={{ value: "prognoza", position: "insideTop", fontSize: 11, fill: colors.muted }}
                   />
                 )}
                 {mode === "delta" && (
-                  <>
-                    <ReferenceLine yAxisId="weather" y={0} stroke={GRID_COLOR} />
-                    <ReferenceLine
-                      yAxisId="weather"
-                      y={DROP_THRESHOLD}
-                      stroke={DROP_COLOR}
-                      strokeDasharray="4 3"
-                      label={{ value: "pad", position: "insideBottomLeft", fontSize: 11, fill: DROP_COLOR }}
-                    />
-                  </>
+                  <ReferenceLine
+                    yAxisId="weather"
+                    y={DROP_THRESHOLD}
+                    stroke={colors.drop}
+                    strokeDasharray="4 3"
+                    label={{ value: "pad", position: "insideBottomLeft", fontSize: 11, fill: colors.drop }}
+                  />
                 )}
-                <Bar yAxisId="pain" dataKey="intensity" barSize={8} radius={[3, 3, 0, 0]} isAnimationActive={false}>
-                  {points.map((p) => (
-                    <Cell key={p.day} fill={intensityColor(p.intensity ?? 0)} />
-                  ))}
-                </Bar>
+                <Bar
+                  yAxisId="pain"
+                  dataKey="intensity"
+                  fill={colors.pain}
+                  maxBarSize={12}
+                  radius={[3, 3, 0, 0]}
+                  isAnimationActive={false}
+                />
                 <Line
                   yAxisId="weather"
                   type={mode === "pressure" ? "monotone" : "linear"}
                   dataKey={dataKey}
-                  stroke={LINE_COLOR}
-                  strokeWidth={2}
-                  dot={<DropDot />}
-                  activeDot={{ r: 4 }}
+                  stroke={colors.line}
+                  strokeWidth={2.2}
+                  strokeLinejoin="round"
+                  dot={<DropDot fill={colors.drop} />}
+                  activeDot={{ r: 4, fill: colors.line, stroke: "none" }}
                   connectNulls={false}
                   isAnimationActive={false}
                 />
-                <Tooltip content={<ChartTooltip />} />
+                <Tooltip content={<ChartTooltip />} cursor={{ stroke: colors.grid }} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
 
-          <ul className="chart-legend">
+          <ul className="legend">
             <li>
-              <span className="swatch line" />
-              {mode === "pressure" ? "Pritisak (hPa, dnevni prosjek)" : "Promjena pritiska u odnosu na prethodni dan (hPa)"}
+              <span className="swatch swatch-line" />
+              {mode === "pressure" ? "Pritisak (hPa)" : "Promjena za 24 h (hPa)"}
             </li>
             <li>
-              <span className="swatch dot" style={{ background: DROP_COLOR }} />
-              Dan sa padom pritiska (≥ 3 hPa)
+              <span className="swatch swatch-dot" />
+              Pad ≥ 3 hPa
             </li>
             <li>
-              <span className="swatch bar" style={{ background: intensityColor(2) }} />
-              <span className="swatch bar" style={{ background: intensityColor(5) }} />
-              <span className="swatch bar" style={{ background: intensityColor(9) }} />
-              Glavobolja (visina = intenzitet 0–10)
+              <span className="swatch swatch-bar" />
+              <span>
+                Glavobolja<span className="d-only"> (visina = jačina)</span>
+              </span>
             </li>
           </ul>
-
-          {!hasWeather && (
-            <p className="muted small">Za tvoju lokaciju još nema vremenskih podataka.</p>
-          )}
-          <Summary points={points} />
+          {!hasWeather && <p className="muted small">Za tvoju lokaciju još nema vremenskih podataka.</p>}
         </>
       )}
     </section>
